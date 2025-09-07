@@ -1,9 +1,11 @@
 use bevy::prelude::*;
 
-use crate::{PlayerGUIStatus, CHARACTER_SPEED};
+use crate::{player_inventory::PlayerInventory, PlayerGUIStatus, CHARACTER_SPEED};
 
-#[derive(Debug, Component)]
-pub struct Player;
+#[derive(Debug, Default, Component)]
+pub struct Player {
+    pub inventory: PlayerInventory,
+}
 
 impl Player {
     pub fn setup(mut commands: Commands, asset_server: Res<AssetServer>) {
@@ -11,7 +13,7 @@ impl Player {
         commands.spawn((
             Sprite::from_image(image),
             Transform::from_xyz(0.0, 0.0, 0.0),
-            Player,
+            Player::default(),
         ));
     }
 

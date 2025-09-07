@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use crate::{player::Player, player_inventory::PlayerInventory, INTERACTION_AREA_RADIUS};
+use crate::{player::Player, INTERACTION_AREA_RADIUS};
 
 #[derive(Debug, Component)]
 pub struct Water;
@@ -15,12 +15,12 @@ impl Water {
 
     pub fn fishing(
         player_transform_query: Query<&Transform, With<Player>>,
-        mut player_inventory_query: Query<&mut PlayerInventory, With<PlayerInventory>>,
+        mut player_query: Query<&mut Player, With<Player>>,
         water_query: Query<&Transform, With<Water>>,
         keyboard: Res<ButtonInput<KeyCode>>,
     ) {
         let player_transform = player_transform_query.get_single().unwrap();
-        let mut player_inventory = player_inventory_query.get_single_mut().unwrap();
+        let player_inventory = &mut player_query.get_single_mut().unwrap().inventory;
 
         for water_query in &water_query {
             let distance = player_transform

@@ -5,7 +5,7 @@ use bevy::{
     prelude::*,
 };
 
-use crate::{player::Player, player_inventory::PlayerInventory};
+use crate::player::Player;
 
 const FISH_COUNTER_OFFSET: Vec3 = Vec3::new(50.0, 50.0, 1.0);
 static FISH_COUNT: LazyLock<Arc<RwLock<usize>>> = LazyLock::new(|| Arc::new(RwLock::new(0)));
@@ -61,12 +61,12 @@ impl FishCounterText {
         >,
         mut fish_counter_text_query: Query<&mut Text2d, With<FishCounterText>>,
         player_transform_query: Query<&Transform, (With<Player>, Without<FishCounterText>)>,
-        player_inventory_query: Query<&PlayerInventory, With<PlayerInventory>>,
+        player_query: Query<&Player, With<Player>>,
     ) {
         let mut fish_counter_text_transform =
             fish_counter_text_transform_query.get_single_mut().unwrap();
         let mut fish_counter_text = fish_counter_text_query.get_single_mut().unwrap();
-        let player_inventory = player_inventory_query.get_single().unwrap();
+        let player_inventory = &player_query.get_single().unwrap().inventory;
 
         let player_position = player_transform_query.get_single().unwrap();
         let mut new_fish_counter_text_position = player_position.translation.truncate().extend(0.0);
@@ -112,10 +112,10 @@ impl MoneyText {
 
     pub fn update(
         mut money_text_query: Query<&mut Text, With<MoneyText>>,
-        player_inventory_query: Query<&PlayerInventory, With<PlayerInventory>>,
+        player_query: Query<&Player, With<Player>>,
     ) {
         let mut fish_counter_text = money_text_query.get_single_mut().unwrap();
-        let player_inventory = player_inventory_query.get_single().unwrap();
+        let player_inventory = &player_query.get_single().unwrap().inventory;
 
         if *MONEY.read().unwrap() != player_inventory.fish {
             *MONEY.write().unwrap() = player_inventory.fish;

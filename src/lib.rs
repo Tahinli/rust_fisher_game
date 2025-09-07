@@ -9,7 +9,7 @@ use bevy::{
 use camera::UserCamera;
 use market::Market;
 use player::Player;
-use player_inventory::PlayerInventory;
+use player_inventory_gui::PlayerInventoryGUI;
 use ui::{FPSText, FishCounterText, KeybindingsText, MoneyText};
 use water::Water;
 
@@ -17,6 +17,7 @@ mod camera;
 mod market;
 mod player;
 mod player_inventory;
+mod player_inventory_gui;
 mod ui;
 mod water;
 
@@ -53,7 +54,7 @@ pub fn start_game() {
                 UserCamera::setup,
                 Water::setup,
                 Market::setup,
-                PlayerInventory::setup,
+                PlayerInventoryGUI::setup,
                 Player::setup,
                 FishCounterText::setup,
                 MoneyText::setup,
@@ -65,7 +66,7 @@ pub fn start_game() {
             (
                 FPSText::update,
                 UserCamera::update,
-                PlayerInventory::toggle,
+                PlayerInventoryGUI::toggle,
                 Player::r#move.before(FishCounterText::update),
                 Water::fishing,
                 Market::sell.chain().before(MoneyText::update),
