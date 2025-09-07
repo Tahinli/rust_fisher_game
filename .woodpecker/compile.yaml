@@ -1,0 +1,13 @@
+when:
+    event: 
+        - push
+        - manual
+    branch: main
+
+steps:
+    build:
+        image: rust
+        commands: 
+            - apt update
+            - apt install -y g++ pkg-config libx11-dev libasound2-dev libudev-dev libxkbcommon-x11-0 libwayland-dev libxkbcommon-dev
+            - cargo build
