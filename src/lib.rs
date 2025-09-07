@@ -1,8 +1,9 @@
 use bevy::{
     app::{App, PluginGroup, Startup, Update},
     diagnostic::FrameTimeDiagnosticsPlugin,
+    prelude::IntoSystemConfigs,
     utils::default,
-    window::{PresentMode, Window, WindowPlugin, WindowTheme},
+    window::{Window, WindowPlugin, WindowTheme},
     DefaultPlugins,
 };
 use camera::UserCamera;
@@ -15,7 +16,7 @@ mod player;
 mod ui;
 mod water;
 
-pub const CHARACTER_SPEED: f32 = 300.0;
+pub const CHARACTER_SPEED: f32 = 1000.0;
 pub const CAMERA_DECAY_RATE: f32 = 3.0;
 pub const FISHING_AREA_RADIUS: f32 = 100.0;
 
@@ -24,7 +25,7 @@ pub fn start_game() {
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
                 title: "Fisher ~Tahinli".to_owned(),
-                present_mode: PresentMode::AutoVsync,
+                // present_mode: PresentMode::Immediate, //Vsync off
                 window_theme: Some(WindowTheme::Dark),
                 ..default()
             }),
@@ -47,7 +48,7 @@ pub fn start_game() {
             (
                 FPSText::update,
                 UserCamera::update,
-                Player::r#move,
+                Player::r#move.before(FishCounterText::update),
                 Water::fishing,
                 FishCounterText::update,
             ),

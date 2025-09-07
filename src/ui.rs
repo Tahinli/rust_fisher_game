@@ -1,9 +1,14 @@
+use std::sync::{Arc, LazyLock, RwLock};
+
 use bevy::{
     diagnostic::{DiagnosticsStore, FrameTimeDiagnosticsPlugin},
     prelude::*,
 };
 
 use crate::player::Player;
+
+const FISH_COUNTER_OFFSET: Vec3 = Vec3::new(50.0, 50.0, 1.0);
+static FISH_COUNT: LazyLock<Arc<RwLock<usize>>> = LazyLock::new(|| Arc::new(RwLock::new(0)));
 
 #[derive(Debug, Component)]
 pub struct FPSText;
@@ -63,12 +68,13 @@ impl FishCounterText {
         let player = player_query.get_single().unwrap();
 
         let player_position = player_transform_query.get_single().unwrap();
-        let mut new_fish_counter_text_position = player_position.translation.truncate().extend(1.0);
-        new_fish_counter_text_position.x += 50.0;
-        new_fish_counter_text_position.y += 50.0;
-
+        let mut new_fish_counter_text_position = player_position.translation.truncate().extend(0.0);
+        new_fish_counter_text_position += FISH_COUNTER_OFFSET;
         fish_counter_text_transform.translation = new_fish_counter_text_position;
-        *fish_counter_text = format!("Fish Count = {}", player.fish_count).into();
+        if *FISH_COUNT.read().unwrap() != player.fish_count {
+            *FISH_COUNT.write().unwrap() = player.fish_count;
+            *fish_counter_text = format!("Fish Count = {}", player.fish_count).into();
+        }
     }
 }
 
