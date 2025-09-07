@@ -9,6 +9,7 @@ use crate::player::Player;
 
 const FISH_COUNTER_OFFSET: Vec3 = Vec3::new(50.0, 50.0, 1.0);
 static FISH_COUNT: LazyLock<Arc<RwLock<usize>>> = LazyLock::new(|| Arc::new(RwLock::new(0)));
+static MONEY: LazyLock<Arc<RwLock<usize>>> = LazyLock::new(|| Arc::new(RwLock::new(0)));
 
 #[derive(Debug, Component)]
 pub struct FPSText;
@@ -84,9 +85,41 @@ pub struct KeybindingsText;
 impl KeybindingsText {
     pub fn setup(mut commands: Commands) {
         commands.spawn((
-            Text2d::new("Press E When You Are Near To Lake"),
+            Text2d::new("E is Interaction Key"),
             TextLayout::new_with_justify(JustifyText::Center),
-            Transform::from_xyz(0.0, -300.0, 1.0),
+            Transform::from_xyz(0.0, -100.0, 1.0),
         ));
+    }
+}
+
+#[derive(Debug, Component)]
+pub struct MoneyText;
+
+impl MoneyText {
+    pub fn setup(mut commands: Commands) {
+        commands.spawn((
+            Text::new("Money = 0"),
+            TextLayout::new_with_justify(JustifyText::Center),
+            Node {
+                position_type: PositionType::Absolute,
+                top: Val::Px(5.0),
+                right: Val::Px(5.0),
+                ..default()
+            },
+            MoneyText,
+        ));
+    }
+
+    pub fn update(
+        mut money_text_query: Query<&mut Text, With<MoneyText>>,
+        player_query: Query<&Player, With<Player>>,
+    ) {
+        let mut fish_counter_text = money_text_query.get_single_mut().unwrap();
+        let player = player_query.get_single().unwrap();
+
+        if *MONEY.read().unwrap() != player.fish_count {
+            *MONEY.write().unwrap() = player.fish_count;
+            *fish_counter_text = format!("Money = {}", player.money).into();
+        }
     }
 }

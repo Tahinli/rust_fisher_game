@@ -7,18 +7,21 @@ use bevy::{
     DefaultPlugins,
 };
 use camera::UserCamera;
+use market::Market;
 use player::Player;
-use ui::{FPSText, FishCounterText, KeybindingsText};
+use ui::{FPSText, FishCounterText, KeybindingsText, MoneyText};
 use water::Water;
 
 mod camera;
+mod market;
 mod player;
 mod ui;
 mod water;
 
 pub const CHARACTER_SPEED: f32 = 1000.0;
 pub const CAMERA_DECAY_RATE: f32 = 3.0;
-pub const FISHING_AREA_RADIUS: f32 = 100.0;
+pub const INTERACTION_AREA_RADIUS: f32 = 100.0;
+pub const FISH_PRICE: usize = 15;
 
 pub fn start_game() {
     App::new()
@@ -38,8 +41,10 @@ pub fn start_game() {
                 FPSText::setup,
                 UserCamera::setup,
                 Water::setup,
+                Market::setup,
                 Player::setup,
                 FishCounterText::setup,
+                MoneyText::setup,
                 KeybindingsText::setup,
             ),
         )
@@ -50,7 +55,9 @@ pub fn start_game() {
                 UserCamera::update,
                 Player::r#move.before(FishCounterText::update),
                 Water::fishing,
+                Market::sell.chain().before(MoneyText::update),
                 FishCounterText::update,
+                MoneyText::update,
             ),
         )
         .run();

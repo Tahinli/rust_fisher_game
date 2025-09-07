@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use crate::{player::Player, FISHING_AREA_RADIUS};
+use crate::{player::Player, INTERACTION_AREA_RADIUS};
 
 #[derive(Debug, Component)]
 pub struct Water;
@@ -27,7 +27,7 @@ impl Water {
                 .translation
                 .distance(water_query.translation);
 
-            if distance < FISHING_AREA_RADIUS {
+            if distance < INTERACTION_AREA_RADIUS {
                 if keyboard.just_pressed(KeyCode::KeyE) {
                     player.fish_count += 1;
                 }
