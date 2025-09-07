@@ -5,7 +5,7 @@ use bevy::{
     prelude::*,
 };
 
-use crate::player::Player;
+use crate::{player::Player, player_inventory::PlayerInventory};
 
 const FISH_COUNTER_OFFSET: Vec3 = Vec3::new(50.0, 50.0, 1.0);
 static FISH_COUNT: LazyLock<Arc<RwLock<usize>>> = LazyLock::new(|| Arc::new(RwLock::new(0)));
@@ -61,20 +61,20 @@ impl FishCounterText {
         >,
         mut fish_counter_text_query: Query<&mut Text2d, With<FishCounterText>>,
         player_transform_query: Query<&Transform, (With<Player>, Without<FishCounterText>)>,
-        player_query: Query<&Player, With<Player>>,
+        player_inventory_query: Query<&PlayerInventory, With<PlayerInventory>>,
     ) {
         let mut fish_counter_text_transform =
             fish_counter_text_transform_query.get_single_mut().unwrap();
         let mut fish_counter_text = fish_counter_text_query.get_single_mut().unwrap();
-        let player = player_query.get_single().unwrap();
+        let player_inventory = player_inventory_query.get_single().unwrap();
 
         let player_position = player_transform_query.get_single().unwrap();
         let mut new_fish_counter_text_position = player_position.translation.truncate().extend(0.0);
         new_fish_counter_text_position += FISH_COUNTER_OFFSET;
         fish_counter_text_transform.translation = new_fish_counter_text_position;
-        if *FISH_COUNT.read().unwrap() != player.fish_count {
-            *FISH_COUNT.write().unwrap() = player.fish_count;
-            *fish_counter_text = format!("Fish Count = {}", player.fish_count).into();
+        if *FISH_COUNT.read().unwrap() != player_inventory.fish {
+            *FISH_COUNT.write().unwrap() = player_inventory.fish;
+            *fish_counter_text = format!("Fish Count = {}", player_inventory.fish).into();
         }
     }
 }
@@ -112,14 +112,14 @@ impl MoneyText {
 
     pub fn update(
         mut money_text_query: Query<&mut Text, With<MoneyText>>,
-        player_query: Query<&Player, With<Player>>,
+        player_inventory_query: Query<&PlayerInventory, With<PlayerInventory>>,
     ) {
         let mut fish_counter_text = money_text_query.get_single_mut().unwrap();
-        let player = player_query.get_single().unwrap();
+        let player_inventory = player_inventory_query.get_single().unwrap();
 
-        if *MONEY.read().unwrap() != player.fish_count {
-            *MONEY.write().unwrap() = player.fish_count;
-            *fish_counter_text = format!("Money = {}", player.money).into();
+        if *MONEY.read().unwrap() != player_inventory.fish {
+            *MONEY.write().unwrap() = player_inventory.fish;
+            *fish_counter_text = format!("Money = {}", player_inventory.money).into();
         }
     }
 }
